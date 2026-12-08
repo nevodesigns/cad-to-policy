@@ -1,0 +1,10 @@
+cyberwave==0.7.6
+cyberwave-cli==0.13.0
+cyberwave-robotics-integrations==0.1.1
+mujoco==4.1.0
+numpy
+pillow
+pyarrow
+imageio
+imageio-ffmpeg
+matplotlib

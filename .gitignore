@@ -1,0 +1,38 @@
+# Secrets and private working notes (never commit)
+.env
+_private/
+BRIEF.md
+PLAN.md
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# C++ build outputs and editor config (machine specific)
+engine/*.exe
+engine/*.dll
+engine/*.csv
+engine/.clangd
+engine/compile_commands.json
+
+# Generated data (reproducible with the scripts)
+datasets/
+sim_exports/
+renders/
+docs/data/
+
+# CAD lock files and superseded design history
+cad/~$*
+cad/WG1_*
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+engine/MUJOCO_LOG.TXT
+
+# Media: publish only the final HD images and the demo video
+media/cad/*
+!media/cad/*_hd.png
+media/sim/**/frame_*.png
