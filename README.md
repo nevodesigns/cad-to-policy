@@ -1,0 +1,96 @@
+# CAD to Policy
+
+**Designing robot fingers that forgive imprecise AI.** A Cyberwave Builders Program (Cohort 3, Simulation Track) project by Nwokolo Victor Oluebubechukwu (NEVO DESIGNS).
+
+Learned robot policies, such as vision-language-action (VLA) models, place a gripper with centimetre-level error. This project asks a mechanical engineering question about that: instead of only training a better policy, can we design hardware that tolerates the error, and measure how much it helps?
+
+![Same pick, same aiming error: stock fingers miss, WG2 shoes hold](media/sim/trial9/side_by_side_3_lift.png)
+
+![Pick success vs aiming error](media/charts/success_vs_aim_error.png)
+
+## Results at a glance
+
+Table-top pick with the SO-101 arm in MuJoCo: random object size (0.8 to 1.2x) and mass (20 to 80 g), deliberate aiming error, then lift, fast swing and shake. 300 randomized trials per cell.
+
+| Aiming error | Stock fingers, cylinder | WG2 shoes, cylinder | Stock fingers, box | WG2 shoes, box |
+|---|---|---|---|---|
+| 0 mm | 99.7% | 99.3% | 100% | 100% |
+| 10 mm | 74.6% | 98.7% | 99.7% | 100% |
+| 15 mm | 50.5% | **97.6%** | 89.5% | **99.7%** |
+| 20 mm | 34.4% | **84.3%** | 76.4% | **96.6%** |
+| 25 mm | 27.6% | 71.5% | 64.2% | 87.5% |
+
+Status: gripper design **verified in simulation**; learned-policy comparison **in progress**.
+
+## How it works
+
+1. **Diagnose.** A C++ benchmark on the MuJoCo C API runs hundreds of randomized pick trials with a damped least squares IK planner. It showed the stock SO-101 fails mostly on aiming error toward or away from the robot: the finger pads are only 15 to 16 mm wide in that direction and the jaw closes like a pincer, so an off-centre object is squeezed out. Raising friction gained only 2 to 4 points.
+2. **Design.** Bolt-on shoes for both fingers, modelled in SolidWorks 2025 with a native feature tree:
+   - internal pocket as a lofted cut through measured cross-sections of the real finger (0.3 mm clearance, lead-in at the mouth), so the shoe slides on and wedges in place
+   - flat 38 mm contact face (the width study showed gains level off past 32 to 40 mm)
+   - 1.5 mm recess for a TPU grip pad, M3 set-screw pilot, engraved branding
+   - 25.0 g (jaw) and 18.0 g (fixed) in PLA
+   ![WG2 shoes fitted on the SO-101 gripper](media/cad/gripper_wg2_trimetric_hd.png)
+3. **Verify.** Each candidate is scored by the same benchmark before any CAD time is spent. Ideas that lost were dropped on evidence: friction tuning alone gained only 2 to 4 points, and a self-centring V-groove underperformed a simple flat face. Shoes also ship with a recalibrated tool centre point, which fixed misses on the largest boxes.
+4. **Learn.** A scripted expert generates demonstrations with each gripper (front and wrist cameras, LeRobot v2.1 format). Datasets are uploaded to Cyberwave and used to fine-tune a pi0.5 policy, to test whether the hardware gain carries over to learned control.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `engine/` | C++ engine: `grasp_bench_v2.cpp` (benchmark), `so101.hpp` (model lookups, TCP, IK), `plan_grasp.cpp` (grasp planner CLI), `grasp_bench.cpp` (v1, superseded) |
+| `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`) |
+| `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT` and previews |
+| `docs/` | Benchmark specification and platform findings |
+| `media/` | Results chart, simulation renders and video, CAD images, platform screenshots |
+
+## Quick start
+
+Requirements: Windows or Linux, Python 3.12+, a C++17 compiler (tested with MSYS2 UCRT64 g++ 15.2).
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt     # Linux: .venv/bin/python
+
+# Cyberwave API token (only for the cloud steps)
+echo CYBERWAVE_API_KEY=your_token > .env
+
+# 1. Lab environment with an SO-101 twin, then export it to MuJoCo
+.venv/Scripts/python scripts/t01_setup_env.py
+.venv/Scripts/python scripts/t02_export_mujoco.py
+
+# 2. Build the finger variants (stock, width study, V-groove, WG2 ...)
+.venv/Scripts/python scripts/make_variants.py
+
+# 3. Build and run the benchmark (MuJoCo headers and library ship with the mujoco wheel)
+cd engine
+g++ -O2 -std=c++17 -I../.venv/Lib/site-packages/mujoco/include grasp_bench_v2.cpp ../.venv/Lib/site-packages/mujoco/mujoco.dll -o grasp_bench_v2.exe
+g++ -O2 -std=c++17 -I../.venv/Lib/site-packages/mujoco/include plan_grasp.cpp ../.venv/Lib/site-packages/mujoco/mujoco.dll -o plan_grasp.exe
+cp ../.venv/Lib/site-packages/mujoco/mujoco.dll .
+./grasp_bench_v2.exe ../sim_exports/lab_v1/variant_wg2tcp_cyl.xml 300 13 - 15 10
+cd ..
+
+# 4. Generate and validate demonstrations (LeRobot v2.1)
+.venv/Scripts/python scripts/gen_demos.py wg2tcp 50 7
+.venv/Scripts/python scripts/validate_lerobot.py datasets/so101_wg2tcp_pick_s7
+```
+
+Benchmark usage and pass rules: [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+## Platform findings
+
+While building, I documented reproducible issues in the Cyberwave platform and shared them with the team, including scaled catalog primitives that keep their original 1 kg mass and inertia (halving grasp success on their own), a grasp that holds in local MuJoCo but not in the cloud simulation, and a fine-tune form whose default camera role is rejected by the converter. Details and workarounds: [docs/FINDINGS_PLATFORM.md](docs/FINDINGS_PLATFORM.md).
+
+## Roadmap
+
+- [x] C++ grasp benchmark and IK planner
+- [x] Failure diagnosis and width / V-groove studies
+- [x] WG2 shoes in SolidWorks, verified in simulation
+- [x] Demonstration generator and dataset upload to Cyberwave
+- [ ] pi0.5 fine-tune with stock vs WG2 demonstrations, evaluated against the zero-shot baseline
+- [ ] SO-101 + WG2 as a custom Cyberwave asset
+- [ ] Demo video
+
+## Acknowledgements
+
+Built on [Cyberwave](https://cyberwave.com), [MuJoCo](https://mujoco.org) and the open-source SO-101 arm by The Robot Studio. Policy training uses LeRobot pi0.5.
