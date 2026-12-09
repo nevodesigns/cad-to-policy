@@ -34,12 +34,21 @@ Status: gripper design **verified in simulation**; learned-policy comparison **i
 3. **Verify.** Each candidate is scored by the same benchmark before any CAD time is spent. Ideas that lost were dropped on evidence: friction tuning alone gained only 2 to 4 points, and a self-centring V-groove underperformed a simple flat face. Shoes also ship with a recalibrated tool centre point, which fixed misses on the largest boxes.
 4. **Learn.** A scripted expert generates demonstrations with each gripper (front and wrist cameras, LeRobot v2.1 format). Datasets are uploaded to Cyberwave and used to fine-tune a pi0.5 policy, to test whether the hardware gain carries over to learned control.
 
+## Integration with the SO-101
+
+The shoes change only the fingertips. Servos, wiring, firmware and the arm's kinematic chain are untouched.
+
+- **Mechanical.** Each shoe slides over the stock finger. Its pocket follows the finger's measured cross-sections with 0.3 mm clearance, so it wedges in place, and an M3 set screw locks it. The jaw shoe rides on the moving jaw driven by the gripper servo; the fixed shoe sits on the static finger. Removing the screw returns the gripper to stock.
+- **Kinematic.** The grasp point moves to the shoe contact faces, so the planner uses a recalibrated tool centre point for WG2. Joint limits and the gripper's open and closed positions are the same as stock.
+- **Simulation.** In the MuJoCo scene exported from the Cyberwave environment, each shoe is added as a child body welded to its finger, with collision geometry and mass taken from the CAD. The gripper actuator and its gains are unchanged, so stock and WG2 runs differ only in fingertip geometry and mass.
+- **Policy.** The action space is identical (6 joint targets), so the same policy setup is trained on stock and WG2 demonstrations.
+
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `engine/` | C++ engine: `grasp_bench_v2.cpp` (benchmark), `so101.hpp` (model lookups, TCP, IK), `plan_grasp.cpp` (grasp planner CLI), `grasp_bench.cpp` (v1, superseded) |
-| `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`) |
+| `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`), cloud vs local repro |
 | `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT` and previews |
 | `docs/` | Benchmark specification and platform findings |
 | `media/` | Results chart, simulation renders and video, CAD images, platform screenshots |
