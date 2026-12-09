@@ -8,6 +8,12 @@ Learned robot policies, such as vision-language-action (VLA) models, place a gri
 
 ![Pick success vs aiming error](media/charts/success_vs_aim_error.png)
 
+## Demo video
+
+[![Watch the CAD to Policy demo (77 s)](media/video/demo_thumbnail.jpg)](media/video/cad_to_policy_demo.mp4)
+
+77 seconds: the problem, the WG2 shoes in CAD, side-by-side cylinder and box picks in simulation, and the results. Click the image to play.
+
 ## Results at a glance
 
 Table-top pick with the SO-101 arm in MuJoCo: random object size (0.8 to 1.2x) and mass (20 to 80 g), deliberate aiming error, then lift, fast swing and shake. 300 randomized trials per cell.
