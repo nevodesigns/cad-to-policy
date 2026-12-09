@@ -51,7 +51,7 @@ The shoes change only the fingertips. Servos, wiring, firmware and the arm's kin
 | `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`), cloud vs local repro |
 | `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT` and previews |
 | `docs/` | Benchmark specification and platform findings |
-| `media/` | Results chart, simulation renders and video, CAD images, platform screenshots |
+| `media/` | Results chart, simulation renders and video, demo video, CAD images, platform screenshots |
 
 ## Quick start
 
@@ -98,8 +98,12 @@ While building, I documented reproducible issues in the Cyberwave platform and s
 - [x] Demonstration generator and dataset upload to Cyberwave
 - [ ] pi0.5 fine-tune with stock vs WG2 demonstrations, evaluated against the zero-shot baseline
 - [ ] SO-101 + WG2 as a custom Cyberwave asset
-- [ ] Demo video
+- [x] Demo video, first cut ([media/video/cad_to_policy_demo.mp4](media/video/cad_to_policy_demo.mp4))
 
 ## Acknowledgements
 
 Built on [Cyberwave](https://cyberwave.com), [MuJoCo](https://mujoco.org) and the open-source SO-101 arm by The Robot Studio. Policy training uses LeRobot pi0.5.
+
+## License
+
+Released under the [MIT License](LICENSE): code, CAD files, data and media in this repository are free to use, modify and share, with attribution. The SO-101 arm design belongs to The Robot Studio and is covered by its own open-source license.
