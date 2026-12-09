@@ -27,14 +27,23 @@ cw = client(); api = cw.environments.api
 bal = lambda: float(api.src_app_api_credits_get_organization_credits(ORG).balance_credits)
 b0 = float(sys.argv[3]) if len(sys.argv) > 3 else bal()
 log({"event": "watch_start", "training": tid, "cap": cap, "start_balance": b0})
-while True:
+def poll_once():
     try:
         t = api.src_app_api_mltrainings_get_mltraining(tid)
         t = t.model_dump() if hasattr(t, "model_dump") else t
     except Exception:  # GET by id can 404 for API-created jobs; fall back to the list endpoint
         lst = [x.model_dump() if hasattr(x, "model_dump") else x for x in api.src_app_api_mltrainings_list_mltrainings_for_user_workspaces()]
         t = next((x for x in lst if str(x.get("uuid")) == tid), {"status": "not_found"})
-    b = bal(); spent = b0 - b
+    return t, bal()
+
+
+while True:
+    try:
+        t, b = poll_once()
+    except Exception as e:  # network drop (DNS, timeout): keep watching instead of dying
+        log({"event": "poll_error", "error": str(e)[:200]})
+        time.sleep(120); continue
+    spent = b0 - b
     status = str(t.get("status"))
     log({"event": "poll", "status": status, "spent": round(spent, 4), "balance": b,
          "metadata": t.get("metadata") if len(json.dumps(t.get("metadata"), default=str)) < 3000 else "large"})
