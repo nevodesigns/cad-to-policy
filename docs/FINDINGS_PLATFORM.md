@@ -1,4 +1,4 @@
-# Platform findings (Cyberwave SDK 0.7.6, 8 Dec 2026)
+# Platform findings (Cyberwave SDK 0.7.6, 8 to 9 Dec 2026)
 
 Reproducible issues found while building CAD to Policy. Each has a script in `scripts/` or `engine/`.
 
@@ -10,12 +10,15 @@ Reproducible issues found while building CAD to Policy. Each has a script in `sc
   - 1 kg with correct inertia: 75% pass
   - exactly as exported (1 kg + unscaled inertia): 54% pass
 - Likely related to community reports that the SO-101 cannot lift a small cube in the cloud simulation.
+- Status (9 Dec): confirmed by the Cyberwave team; the catalog export scales geometry without recalculating mass or inertia. Workaround: a procedural primitive with explicit dimensions and mass (F5).
 
 ## F2. `Twin.edit_scale()` does not persist
 - `obj.edit_scale(x=0.015, y=0.015, z=0.02)` returns without error, but `cw.twins.get_raw(id)` still shows scale 1.0. A direct `cw.twins.update(id, scale_x=..., scale_y=..., scale_z=...)` persists.
+- Status (9 Dec): confirmed; `edit_scale()` currently calls an endpoint without scale fields. Use `cw.twins.update(...)`.
 
 ## F3. Cloud simulation joint read-back looks measured, not echoed
 - In a cloud MuJoCo run, `get_joints()` returned non-exact values (shoulder 0.0088 rad when commanded 0), which suggests measured state.
+- Status (9 Dec): the simulator publishes actual joint state, but the getter can also return cached commands. For measured feedback use `twin.subscribe_joints(...)` and keep only messages with `source_type="sim"`.
 
 ## F4. SO-101 stock gripper geometry (from the export)
 - Finger collision = two boxes; radial contact width 15 to 16 mm; position actuator kp 50, force limit 3.5.
@@ -30,6 +33,9 @@ Reproducible issues found while building CAD to Policy. Each has a script in `sc
 - Cloud (8 Dec 2026, one run): jaw after close +0.213 rad (on object), after lift **-0.1745 rad** (fully closed = object lost).
 - Repeats (8 Dec 15:55 and 15:56): the arm reached the planned grasp pose within 0.003 rad, but the jaw closed fully at the grasp (-0.1745 rad), i.e. no contact with the cylinder. The stored cylinder pose was unchanged (0, -0.2, 0.02) per a fresh export.
 - Summary: cloud 0 of 3 lifts (1 run: contact then lost on lift; 2 runs: no contact at all), local 1 of 1 deterministic lift with the same commands. The cloud behaviour is inconsistent run to run; the cause is not isolated (no access to the cloud object pose from the SDK). Next: add a camera view or ask the team for a way to read sim object poses.
+- Cloud control details (from the Cyberwave team, 9 Dec): joint commands go through actuators via `data.ctrl`, not direct `qpos` writes; position actuators have a 1.5 rad/s target rate limit; motor actuators use PD control with gravity compensation. Procedural primitives are not yet included in twin pose tracking, so the cylinder pose cannot be read live from the SDK. The root cause of the difference is still open.
+- Note: the 1.0 s smoothstep close moves the jaw 1.37 rad with a peak rate of about 2.1 rad/s, above the 1.5 rad/s limit, so in the cloud the jaw lags the command. A slower close is the next test.
+- Standalone repro: `scripts/cloud_vs_local_repro.py` (joint targets embedded, needs only `cyberwave` and `mujoco`).
 
 ## F7. Web fine-tune form assigns a camera role the converter rejects
 - Web flow: environment -> Train -> Finetune VLA model -> existing LeRobot v2.1 dataset with cameras `observation.images.front` and `observation.images.wrist`. The form auto-assigns roles "Front" and "Wrist".
