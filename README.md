@@ -26,7 +26,11 @@ Table-top pick with the SO-101 arm in MuJoCo: random object size (0.8 to 1.2x) a
 | 20 mm | 34.4% | **84.3%** | 76.4% | **96.6%** |
 | 25 mm | 27.6% | 71.5% | 64.2% | 87.5% |
 
-Status: gripper design **verified in simulation**; learned-policy comparison **in progress**.
+In this table both grippers use box-shaped contact geometry: the stock pads as defined in the exported SO-101 model, and the WG2 shoes as plate and sleeve boxes measured from the SolidWorks parts.
+
+**Cross-check with the exact SolidWorks geometry.** Rerun with the WG2 shoes exported from SolidWorks and used directly for collision, WG2 still beats stock at every aiming error (cylinders at 15 mm: 27.8% stock vs 87.1% WG2, with both grippers on MuJoCo's mesh contact routine). Absolute numbers shift with the contact routine; the comparison holds. Details: [docs/BENCHMARK.md](docs/BENCHMARK.md#geometry-cross-check-solidworks-shoe-geometry-vs-box-approximation-9-dec-2026).
+
+Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy comparison **in progress**.
 
 ## How it works
 
@@ -55,7 +59,7 @@ The shoes change only the fingertips. Servos, wiring, firmware and the arm's kin
 |---|---|
 | `engine/` | C++ engine: `grasp_bench_v2.cpp` (benchmark), `so101.hpp` (model lookups, TCP, IK), `plan_grasp.cpp` (grasp planner CLI), `grasp_bench.cpp` (v1, superseded) |
 | `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`), cloud vs local repro |
-| `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT` and previews |
+| `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT`, their STL exports (used for the exact-geometry collision check) and previews |
 | `docs/` | Benchmark specification and platform findings |
 | `media/` | Results chart, simulation renders and video, demo video, CAD images, platform screenshots |
 
