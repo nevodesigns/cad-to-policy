@@ -57,10 +57,10 @@ The shoes change only the fingertips. Servos, wiring, firmware and the arm's kin
 
 | Path | Contents |
 |---|---|
-| `engine/` | C++ engine: `grasp_bench_v2.cpp` (benchmark), `so101.hpp` (model lookups, TCP, IK), `plan_grasp.cpp` (grasp planner CLI), `grasp_bench.cpp` (v1, superseded) |
+| `engine/` | C++ engine: `grasp_bench_v2.cpp` (benchmark), `cup_bench.cpp` (paper cup pick with grip control), `so101.hpp` (model lookups, TCP, IK), `plan_grasp.cpp` (grasp planner CLI), `grasp_bench.cpp` (v1, superseded) |
 | `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`), cloud vs local repro |
-| `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT`, their STL exports (used for the exact-geometry collision check) and previews |
-| `docs/` | Benchmark specification and platform findings |
+| `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT`, their STL exports (used for the exact-geometry collision check) and previews; `cup1/` pivot pads and clevis shoes; `paper_cup/` reference cup |
+| `docs/` | Benchmark specification, paper cup study (`CUP_GRIP.md`), result tables (`results/`) and platform findings |
 | `media/` | Results chart, simulation renders and video, demo video, CAD images, platform screenshots |
 
 ## Quick start
@@ -96,6 +96,12 @@ cd ..
 
 Benchmark usage and pass rules: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+## Paper cup study: pivot pads and slip-adaptive grip
+
+A soft, light object is a harder test than a cylinder: flat finger faces meet a 50 mm cup at about 60 degrees and dent it. Self-aligning pivot pads designed in SolidWorks, plus a slip-adaptive grip that starts gentle and only squeezes harder when the cup slips, picked the cup without crushing it in 92.5% of trials when centred and 62% with up to 10 mm aiming error. The stock fingers crushed every cup they held. Simulation only, with an assumed cup stiffness; details, limits and reproduce steps in [docs/CUP_GRIP.md](docs/CUP_GRIP.md).
+
+[![Stock fingers vs pivot pads on a paper cup](media/sim/cup_v4/side_by_side_5_end.png)](media/video/cup_v4_stock_vs_pivot_pads.mp4)
+
 ## Platform findings
 
 While building, I documented reproducible issues in the Cyberwave platform and shared them with the team, including scaled catalog primitives that keep their original 1 kg mass and inertia (halving grasp success on their own), a grasp that holds in local MuJoCo but not in the cloud simulation, and a fine-tune form whose default camera role is rejected by the converter. Details and workarounds: [docs/FINDINGS_PLATFORM.md](docs/FINDINGS_PLATFORM.md).
@@ -105,6 +111,8 @@ While building, I documented reproducible issues in the Cyberwave platform and s
 - [x] C++ grasp benchmark and IK planner
 - [x] Failure diagnosis and width / V-groove studies
 - [x] WG2 shoes in SolidWorks, verified in simulation
+- [x] Paper cup study: SolidWorks pivot pads and slip-adaptive grip control (simulation)
+- [ ] Real SO-101 test (remote lab session requested)
 - [x] Demonstration generator and dataset upload to Cyberwave
 - [ ] pi0.5 fine-tune with stock vs WG2 demonstrations, evaluated against the zero-shot baseline
 - [ ] SO-101 + WG2 as a custom Cyberwave asset

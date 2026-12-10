@@ -11,9 +11,13 @@ import imageio.v2 as imageio
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1920, 1080
+import os
+TITLE_A = os.environ.get("TITLE_A", "Stock SO-101 fingers")
+TITLE_B = os.environ.get("TITLE_B", "WG2 finger shoes")
+SUB_A, SUB_B = os.environ.get("SUB_A", ""), os.environ.get("SUB_B", "")
 
 
-SHOE_DIR = Path(__file__).resolve().parent.parent / "_private" / "cad_ref"
+SHOE_DIR = Path(__file__).resolve().parent.parent / "cad"
 
 
 def add_real_shoes(spec):
@@ -59,6 +63,10 @@ def prep(xml, scale):
                 g.group = 2; g.rgba = [0.98, 0.74, 0.08, 1]
         if g.name == "obj_geom":
             g.rgba = [0.86, 0.12, 0.08, 1]
+        if g.name.endswith("_pad_hull"):
+            g.rgba = [0.05, 0.75, 0.85, 1]                   # pivot pads (teal) so they stand out from the shoes
+        if g.name.startswith("cup_wall_geom") or (g.name == "obj_geom" and any(x.name.startswith("cup_wall_geom") for x in spec.geoms)):
+            g.rgba = [0.96, 0.94, 0.88, 1]                   # paper cup
     m = spec.compile()
     og = m.geom("obj_geom").id
     m.geom_size[og] *= scale
@@ -93,7 +101,9 @@ def main():
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     la, xa, da, lb, xb, db, scale = sys.argv[2:9]; scale = float(scale)
     ra, rb = np.loadtxt(da, delimiter=","), np.loadtxt(db, delimiter=",")
-    n = min(len(ra), len(rb))
+    n = max(len(ra), len(rb))   # pad the shorter run with its last pose so both play to the end
+    pad = lambda r: np.vstack([r, np.repeat(r[-1:], n - len(r), axis=0)]) if len(r) < n else r
+    ra, rb = pad(ra), pad(rb)
     ma, dda = prep(xa, scale); mb, ddb = prep(xb, scale)
     oq = ma.jnt_qposadr[ma.body_jntadr[ma.body("obj").id]]
     lookat = ra[0, 1 + oq:1 + oq + 3].copy(); lookat[2] = 0.07
@@ -106,15 +116,15 @@ def main():
     fa = render_seq(ma, dda, ra, idx, **view); fb = render_seq(mb, ddb, rb, idx, **view)
     for (name, _), a, b in zip(keys.items(), fa, fb):
         imageio.imwrite(out / f"frame_{la}_{name}.png", a); imageio.imwrite(out / f"frame_{lb}_{name}.png", b)
-        sa = label(a, "Stock SO-101 fingers", "same pick, same " + err_txt + " aiming error")
-        sb = label(b, "WG2 finger shoes", "same pick, same " + err_txt + " aiming error")
+        sa = label(a, TITLE_A, SUB_A or "same pick, same " + err_txt + " aiming error")
+        sb = label(b, TITLE_B, SUB_B or "same pick, same " + err_txt + " aiming error")
         imageio.imwrite(out / f"side_by_side_{name}.png", np.hstack([sa, sb]))
     # video: every dump row (10 sim steps = 20 ms), side by side at 1920x540
     all_idx = list(range(0, n))
     va = render_seq(ma, dda, ra, all_idx, **view); vb = render_seq(mb, ddb, rb, all_idx, **view)
     small = lambda x: np.asarray(Image.fromarray(x).resize((W // 2, H // 2), Image.LANCZOS))
-    frames = [np.hstack([small(label(a, "Stock SO-101 fingers", err_txt + " aiming error")),
-                         small(label(b, "WG2 finger shoes", err_txt + " aiming error"))]) for a, b in zip(va, vb)]
+    frames = [np.hstack([small(label(a, TITLE_A, SUB_A or err_txt + " aiming error")),
+                         small(label(b, TITLE_B, SUB_B or err_txt + " aiming error"))]) for a, b in zip(va, vb)]
     imageio.mimwrite(out / "side_by_side.mp4", frames, fps=50, codec="libx264", quality=9, pixelformat="yuv420p",
                      macro_block_size=8)
     print("done", out)
