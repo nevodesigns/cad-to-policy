@@ -30,7 +30,11 @@ In this table both grippers use box-shaped contact geometry: the stock pads as d
 
 **Cross-check with the exact SolidWorks geometry.** Rerun with the WG2 shoes exported from SolidWorks and used directly for collision, WG2 still beats stock at every aiming error (cylinders at 15 mm: 27.8% stock vs 87.1% WG2, with both grippers on MuJoCo's mesh contact routine). Absolute numbers shift with the contact routine; the comparison holds. Details: [docs/BENCHMARK.md](docs/BENCHMARK.md#geometry-cross-check-solidworks-shoe-geometry-vs-box-approximation-9-dec-2026).
 
-Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy comparison **in progress**.
+**Learned policy.** A policy trained from camera images on WG2 demonstrations picks the cylinder in **63%** of 100 unseen placements; the same setup trained on stock-finger demonstrations picks **26%** (paired test p < 1e-8). Details: [docs/results/policy/ACT_STOCK_VS_WG2.md](docs/results/policy/ACT_STOCK_VS_WG2.md).
+
+[![Trained policies on the same placement: stock fingers miss, WG2 shoes lift](media/video/act_stock_vs_wg2_policy_still.png)](media/video/act_stock_vs_wg2_policy.mp4)
+
+Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy gain **measured in simulation** with one training seed (second seed running).
 
 ## How it works
 
@@ -42,7 +46,7 @@ Status: gripper design **verified in simulation**, including with the exact Soli
    - 25.0 g (jaw) and 18.0 g (fixed) in PLA
    ![WG2 shoes fitted on the SO-101 gripper](media/cad/gripper_wg2_trimetric_hd.png)
 3. **Verify.** Each candidate is scored by the same benchmark before any CAD time is spent. Ideas that lost were dropped on evidence: friction tuning alone gained only 2 to 4 points, and a self-centring V-groove underperformed a simple flat face. Shoes also ship with a recalibrated tool centre point, which fixed misses on the largest boxes.
-4. **Learn.** A scripted expert generates demonstrations with each gripper (front and wrist cameras, LeRobot v2.1 format). Datasets are uploaded to Cyberwave and used to fine-tune a pi0.5 policy, to test whether the hardware gain carries over to learned control.
+4. **Learn.** A scripted expert generates 300 demonstrations with each gripper (front and wrist cameras, LeRobot format). An ACT policy is trained on each set with identical settings and tested closed loop on the same unseen placements, so any difference comes from the fingertips. The same datasets are uploaded to Cyberwave for a pi0.5 fine-tune.
 
 ## Integration with the SO-101
 
@@ -58,7 +62,7 @@ The shoes change only the fingertips. Servos, wiring, firmware and the arm's kin
 | Path | Contents |
 |---|---|
 | `engine/` | C++ engine: `grasp_bench_v2.cpp` (benchmark), `cup_bench.cpp` (paper cup pick with grip control), `so101.hpp` (model lookups, TCP, IK), `plan_grasp.cpp` (grasp planner CLI), `grasp_bench.cpp` (v1, superseded) |
-| `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, Cyberwave tests (`t01` to `t09`), cloud vs local repro |
+| `scripts/` | Python tools: scene variants, demo generator, dataset validator, renders, policy training and evaluation (`run_local_pipeline.sh`, `eval_policy.py`, `policy_side_by_side.py`), Cyberwave tests (`t01` to `t10`), cloud vs local repro |
 | `cad/` | SolidWorks parts `WG2_jaw_shoe.SLDPRT`, `WG2_fixed_shoe.SLDPRT`, their STL exports (used for the exact-geometry collision check) and previews; `cup1/` pivot pads and clevis shoes; `paper_cup/` reference cup |
 | `docs/` | Benchmark specification, paper cup study (`CUP_GRIP.md`), result tables (`results/`) and platform findings |
 | `media/` | Results chart, simulation renders and video, demo video, CAD images, platform screenshots |
@@ -114,13 +118,15 @@ While building, I documented reproducible issues in the Cyberwave platform and s
 - [x] Paper cup study: SolidWorks pivot pads and slip-adaptive grip control (simulation)
 - [ ] Real SO-101 test (remote lab session requested)
 - [x] Demonstration generator and dataset upload to Cyberwave
-- [ ] pi0.5 fine-tune with stock vs WG2 demonstrations, evaluated against the zero-shot baseline
+- [x] Learned policy (ACT) trained on stock vs WG2 demonstrations: 26% vs 63% on unseen placements
+- [ ] Second training seed for the policy comparison (running)
+- [ ] pi0.5 fine-tune on Cyberwave (three jobs ended without a GPU assignment; followed up with the team)
 - [ ] SO-101 + WG2 as a custom Cyberwave asset
 - [x] Demo video, first cut ([media/video/cad_to_policy_demo.mp4](media/video/cad_to_policy_demo.mp4))
 
 ## Acknowledgements
 
-Built on [Cyberwave](https://cyberwave.com), [MuJoCo](https://mujoco.org) and the open-source SO-101 arm by The Robot Studio. Policy training uses LeRobot pi0.5.
+Built on [Cyberwave](https://cyberwave.com), [MuJoCo](https://mujoco.org), [LeRobot](https://github.com/huggingface/lerobot) and the open-source SO-101 arm by The Robot Studio.
 
 ## License
 

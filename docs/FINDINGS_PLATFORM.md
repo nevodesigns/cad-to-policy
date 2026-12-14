@@ -1,4 +1,4 @@
-# Platform findings (Cyberwave SDK 0.7.6, 8 to 9 Dec 2026)
+# Platform findings (Cyberwave SDK 0.7.6, 8 to 12 Dec 2026)
 
 Reproducible issues found while building CAD to Policy. Each has a script in `scripts/` or `engine/`.
 
@@ -44,3 +44,9 @@ Reproducible issues found while building CAD to Policy. Each has a script in `sc
 - Workaround: create the training through the API with `metadata.camera_config = ["primary", "wrist"]` and `metadata.camera_metadata = [{"role": "primary", "column": "observation.images.front", "sensor_id": "front", "twin_uuid": ""}, {"role": "wrist", ...}]`. In the web form, pick "Primary" instead of the default "Front".
 - Also: `create_mltraining` without camera roles returns a message instead of an error ("assign camera roles ... in the training form") and creates no job.
 - Default pi0.5 settings seen in job metadata: LoRA r 16, max_steps 50,000, batch size 32, stop policy "iterations".
+
+## F8. Fine-tune jobs end after 24 hours without a GPU
+- Three pi0.5 fine-tune jobs created through the API (8, 9 and 11 Dec 2026) stayed in status "running" while the web app showed "Waiting for instance assignment", then each ended almost exactly 24 hours after creation: status failed, `metadata.has_error` true, `lerobot_records_count` 0, no error text, 0 credits charged.
+- Job 3 used a LeRobot v3.0 dataset converted locally with LeRobot's own converter (detected as `lerobot3`, 50 of 50 episodes ingested). The platform's own lerobot3 conversion of the earlier v2.1 dataset was also downloaded and checked: 50 episodes, 2,550 frames, loads in LeRobot 0.7.1. So the dataset is not the cause; the jobs appear never to receive a GPU before a 24 hour limit.
+- Side notes on the platform conversion: it stores one episode per chunk, re-encodes 224 x 224 camera video to 640 x 480, and lists `data/chunk_index` and `data/file_index` as frame features.
+- Workaround used: train a small policy (ACT) locally, see [results/policy/ACT_STOCK_VS_WG2.md](results/policy/ACT_STOCK_VS_WG2.md).
