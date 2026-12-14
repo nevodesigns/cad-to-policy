@@ -18,6 +18,8 @@ engine/compile_commands.json
 
 # Generated data (reproducible with the scripts)
 datasets/
+datasets_v30/
+runs_local/
 sim_exports/
 renders/
 docs/data/

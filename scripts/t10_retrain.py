@@ -27,7 +27,7 @@ cw = client(); api = cw.environments.api
 balance = float(api.src_app_api_credits_get_organization_credits(ORG).balance_credits)
 metadata = {
     "project": "CAD to Policy",
-    "note": f"smoke test rerun: 50 eps WG2, {STEPS} steps, full policy metadata",
+    "note": os.environ.get("TRAIN_NOTE", f"smoke test rerun: 50 eps WG2, {STEPS} steps, full policy metadata"),
     "num_cameras": 2,
     "camera_config": ["primary", "wrist"],
     "camera_metadata": [
