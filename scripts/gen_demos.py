@@ -5,8 +5,9 @@ pre-grasp, descend, close, lift, hold. Two cameras (front, wrist) at 224x224, 10
 Only successful episodes are kept (behaviour cloning); the failure count is reported.
 
 Usage: python gen_demos.py <variant: stock|wg2tcp> <n_episodes> <seed> [out_dir] [--preview]
+Object shape: cylinder by default; set OBJ_SHAPE=box for the box task (scene variant_<variant>_box.xml).
 """
-import json, math, subprocess, sys, time
+import json, math, os, subprocess, sys, time
 from pathlib import Path
 import numpy as np
 import mujoco
@@ -17,7 +18,8 @@ import pyarrow.parquet as pq
 ROOT = Path(__file__).resolve().parent.parent
 FPS = 10
 IMG = 224
-TASK = "pick up the red cylinder and lift it"
+SHAPE = os.environ.get("OBJ_SHAPE", "cyl")   # "cyl" (default) or "box"
+TASK = "pick up the red box and lift it" if SHAPE == "box" else "pick up the red cylinder and lift it"
 JOINT_NAMES = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper"]
 # (segment, target, seconds, jaw)
 SEGMENTS = [("home", "home", 0.5, "open"), ("pre", "pre", 1.2, "open"), ("descend", "grasp", 0.8, "open"),
@@ -37,7 +39,7 @@ WRIST = {"back": 0.035, "side": 0.0, "look": 0.07}  # wrist camera offsets (m) f
 
 def build_scene(variant, wrist=WRIST):
     """Variant scene + front and wrist cameras + red object colour. Returns (xml_path, model)."""
-    src = ROOT / "sim_exports" / "lab_v1" / f"variant_{variant}_cyl.xml"
+    src = ROOT / "sim_exports" / "lab_v1" / f"variant_{variant}_{SHAPE}.xml"
     spec = mujoco.MjSpec.from_file(str(src))
     spec.worldbody.add_camera(name="front", pos=[0.16, -0.46, 0.24],
                               xyaxes=look_at_xyaxes([0.16, -0.46, 0.24], [0.0, -0.17, 0.06]), fovy=55)
@@ -70,7 +72,7 @@ def build_scene(variant, wrist=WRIST):
         if g.name.startswith("wg1_"):   # make the shoes visible to the cameras (collision unchanged)
             g.group = 2
             g.rgba = [0.95, 0.72, 0.10, 1]
-    out = src.parent / f"demo_{variant}_cyl.xml"
+    out = src.parent / f"demo_{variant}_{SHAPE}.xml"
     out.write_text(spec.to_xml(), encoding="utf-8")
     return out
 
@@ -94,6 +96,18 @@ def plan(scene, x, y, tcp_z):
     return p
 
 
+def set_object_size(m, og, size0, s):
+    """Scale the object geom by s; returns its half height. Cylinder size = (r, half_h), box = (hx, hy, hz)."""
+    m.geom_size[og] = size0 * s
+    if m.geom_type[og] == mujoco.mjtGeom.mjGEOM_BOX:
+        m.geom_rbound[og] = float(np.linalg.norm(m.geom_size[og]))
+        m.geom_aabb[og][3:] = m.geom_size[og]
+        return float(m.geom_size[og][2])
+    m.geom_rbound[og] = math.hypot(m.geom_size[og][0], m.geom_size[og][1])
+    m.geom_aabb[og][3:] = [m.geom_size[og][0], m.geom_size[og][0], m.geom_size[og][1]]
+    return float(m.geom_size[og][1])
+
+
 def stats(arr):
     a = np.asarray(arr, dtype=np.float64)
     return {"min": a.min(0).tolist(), "max": a.max(0).tolist(), "mean": a.mean(0).tolist(),
@@ -108,7 +122,7 @@ def img_stats(frames):
 
 def main():
     variant, n_eps, seed = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-    out = Path(sys.argv[4]) if len(sys.argv) > 4 and not sys.argv[4].startswith("--") else ROOT / "datasets" / f"so101_{variant}_pick_s{seed}"
+    out = Path(sys.argv[4]) if len(sys.argv) > 4 and not sys.argv[4].startswith("--") else ROOT / "datasets" / (f"so101_{variant}_box_pick_s{seed}" if SHAPE == "box" else f"so101_{variant}_pick_s{seed}")
     preview = "--preview" in sys.argv
     scene = build_scene(variant)
     m = mujoco.MjModel.from_xml_path(str(scene)); d = mujoco.MjData(m)
@@ -129,12 +143,9 @@ def main():
         attempt += 1
         mujoco.mj_resetData(m, d)
         s = rng.uniform(0.8, 1.2); mass = rng.uniform(0.02, 0.06)
-        m.geom_size[og] = size0 * s
-        m.geom_rbound[og] = math.hypot(m.geom_size[og][0], m.geom_size[og][1])
-        m.geom_aabb[og][3:] = [m.geom_size[og][0], m.geom_size[og][0], m.geom_size[og][1]]
+        half_h = set_object_size(m, og, size0, s)
         m.body_mass[obj] = mass; m.body_inertia[obj] = inertia0 * (mass / mass0) * s * s
         mujoco.mj_setConst(m, d)
-        half_h = m.geom_size[og][1]
         r, th = rng.uniform(0.16, 0.25), -math.pi / 2 + rng.uniform(-0.6, 0.6)
         ox, oy = r * math.cos(th), r * math.sin(th)
         d.qpos[oq:oq + 7] = [ox, oy, half_h + 0.0005, 1, 0, 0, 0]

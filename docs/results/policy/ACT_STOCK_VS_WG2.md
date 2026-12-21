@@ -18,34 +18,88 @@ The only difference between the two runs is the fingertip geometry in the demons
 
 Check of the test itself: replaying the recorded expert actions in the test scene lifts the cylinder in 20 of 20 episodes for both grippers.
 
-## Results (training seed 1)
+## Results: 5 training seeds, two data sizes
 
-| Checkpoint | Tests | Stock fingers | WG2 shoes |
+Two studies with identical settings apart from data size and training length:
+
+| Study | Demos per gripper | Training steps | Seeds |
 |---|---|---|---|
-| 5,000 steps | 50 (seed 777) | 24% | 46% |
-| 20,000 steps | 100 (seed 2026) | **26%** | **63%** |
+| A | 300 (seed 21) | 20,000 | 1 to 5 |
+| B | 1,000 (seed 31) | 40,000 | 1 to 5 |
 
-Paired view of the 100 final tests:
+Every 5,000-step checkpoint is scored on 50 validation placements (seed 777). The best one per run is then scored once on the 100 test placements (seed 2026). The test set is never used to choose a checkpoint. The last checkpoint of every run is also reported.
 
-| | WG2 lifted | WG2 missed |
+### Study B (1,000 demos), test success (%)
+
+| Seed | Stock, best (step) | WG2, best (step) | Difference | Stock, last | WG2, last |
+|---|---|---|---|---|---|
+| 1 | 33 (20k) | 76 (30k) | +43 | 3 | 17 |
+| 2 | 64 (40k) | 89 (35k) | +25 | 64 | 70 |
+| 3 | 47 (35k) | 83 (35k) | +36 | 10 | 60 |
+| 4 | 38 (40k) | 83 (35k) | +45 | 38 | 86 |
+| 5 | 58 (40k) | 83 (35k) | +25 | 58 | 11 |
+| **Mean** | **48.0** | **82.8** | **+34.8** | 34.6 | 48.8 |
+
+Best checkpoints: WG2 higher in 5 of 5 seeds; seed-level paired t = 8.15 (df 4, p = 0.0012); hierarchical bootstrap (seeds, then placements) 95% CI of the difference [+24.2, +45.4] points.
+Last checkpoints: WG2 higher in 4 of 5 seeds, mean +14.2, not significant (p = 0.47). Several runs collapse late in training (validation drops to 10 to 26% at 40k on some seeds), so checkpoint selection on held-out validation placements is part of the method.
+
+### Study A (300 demos), test success (%)
+
+| Seed | Stock, best | WG2, best | Difference | Stock, last (20k) | WG2, last (20k) |
+|---|---|---|---|---|---|
+| 1 | 28 | 63 | +35 | 26 | 63 |
+| 2 | 53 | 77 | +24 | 53 | 57 |
+| 3 | 33 | 53 | +20 | 8 | 32 |
+| 4 | 52 | 78 | +26 | 52 | 55 |
+| 5 | 58 | 83 | +25 | 58 | 53 |
+| **Mean** | **44.8** | **70.8** | **+26.0** | 39.4 | 52.0 |
+
+Best checkpoints: WG2 higher in 5 of 5 seeds; t = 10.53 (p = 0.0005); 95% CI [+17.2, +35.2]. Last checkpoints: +12.6, p = 0.18.
+
+More data helped the WG2 policies (+12.0 points) far more than the stock policies (+3.2 points).
+
+### Why the stock policies fail
+
+Each test episode was replayed with contact logging (same checkpoints, same placements, on CPU; CPU and GPU agree within 4 episodes per run). Study B, 500 episodes per gripper:
+
+| Outcome | Stock | WG2 |
 |---|---|---|
-| **Stock lifted** | 22 | 4 |
-| **Stock missed** | 41 | 33 |
+| Lifted | 48.2% | 82.0% |
+| No finger touched the object | 6.6% | 2.6% |
+| Only one finger touched it (knocked away) | 30.2% | 6.6% |
+| Both fingers touched, not held | 12.8% | 7.8% |
+| Other | 2.2% | 1.0% |
 
-Exact McNemar test on the 45 discordant pairs (41 vs 4): p = 9.3e-9.
+From study A to study B, extra data cut the stock policies' clean misses (16.6% to 6.6%) but not the one-finger knocks (27.4% to 30.2%). That failure comes from the finger geometry, and WG2 removes most of it.
 
-Failure types: stock 74 failures, of which 68 never lifted the cylinder (the jaw closed beside it) and 6 lifted then dropped it. WG2 37 failures, 35 never lifted, 2 dropped. Both policies miss more often at the edge of the workspace (far radius, wide bearing), where their aim is worst. The WG2 shoes turn a large share of those near misses into holds, which is the effect the hardware was designed for.
+### Same aiming error, different outcome
 
-![Pick success of the two policies](../../../media/charts/act_policy_stock_vs_wg2.png)
+The scripted expert that generated the demonstrations was run on the same 100 test placements (`scripts/expert_diag.py`). Even its perfectly aimed grasps move the object about 21 mm while the jaw closes. So each policy's aim error is measured as the extra offset beyond the expert's on the same placement (finger-pad midpoint at the lowest point before lift, relative to the object's start position).
 
-Video, same three test placements for both policies: [media/video/act_stock_vs_wg2_policy.mp4](../../../media/video/act_stock_vs_wg2_policy.mp4)
+| Extra aim error | Stock | WG2 |
+|---|---|---|
+| Median | 13.3 mm | 12.9 mm |
+| Success, under 5 mm | 71% | 95% |
+| Success, 5 to 10 mm | 71% | 91% |
+| Success, 10 to 20 mm | 39% | 81% |
+| Success, over 20 mm | 26% | 72% |
+
+Both policies aim equally well; the WG2 shoes turn far more of the same near misses into holds.
+
+![Study B: pick success per seed and by aiming error](../../../media/charts/act_policy_5seeds_1000demos.png)
+
+Video, study B seed 4, four test placements (three where stock misses and WG2 lifts, one where both lift): [media/video/act_1000demos_seed4_stock_vs_wg2.mp4](../../../media/video/act_1000demos_seed4_stock_vs_wg2.mp4)
+
+### First result (study A, seed 1)
+
+The first run (seed 1, 300 demos, last checkpoint): stock 26% vs WG2 63%; exact McNemar test on the 45 discordant pairs (41 vs 4): p = 9.3e-9. Chart: [media/charts/act_policy_stock_vs_wg2.png](../../../media/charts/act_policy_stock_vs_wg2.png), video: [media/video/act_stock_vs_wg2_policy.mp4](../../../media/video/act_stock_vs_wg2_policy.mp4).
 
 ## Limits
 
-- One training seed so far; a second seed is running and will be added here.
-- Simulation only, one object type (cylinder), scripted expert demonstrations with no recovery behaviour.
+- 5 training seeds per study; one object type (cylinder) for the multi-seed results (a box run exists for seed 1 only).
+- Simulation only, scripted expert demonstrations with no recovery behaviour.
 - ACT is a small policy trained from scratch, not the pi0.5 fine-tune planned on Cyberwave (see below). The comparison is between grippers, not between policy types.
-- The WG2 run was interrupted once at step 16,049 and resumed from its 15,000 step checkpoint; the stock run was not interrupted. The seed 2 repeat runs both without interruption.
+- The WG2 run was interrupted once at step 16,049 and resumed from its 15,000 step checkpoint; the stock run was not interrupted. Study B runs that were paused resumed from their last checkpoint; runs stopped before their first checkpoint were restarted from scratch with the same seed.
 
 ## Cloud pi0.5 fine-tune status
 
@@ -62,8 +116,18 @@ python -m venv .venv_lerobot
 # convert copies of the demo sets to LeRobot v3.0 (the converter works in place)
 python -m lerobot.scripts.convert_dataset_v21_to_v30 --repo-id=local/so101_wg2tcp_pick_s21 --root=datasets_v30/so101_wg2tcp_pick_s21 --push-to-hub=false
 
-# train both policies, then evaluate both on the same 100 placements
+# study A seed 1 (train both, evaluate both on the same 100 placements)
 bash scripts/run_local_pipeline.sh 1
+
+# study B: 1,000 demos per gripper, 40k steps, seeds 1 to 5, then checkpoint selection
+bash scripts/gen_1000.sh
+for s in 1 2 3 4 5; do bash scripts/run_policy_pipeline.sh $s cyl 31 40000 0; done
+bash scripts/ckpt_select_runs.sh cyl 31 40000 1 2 3 4 5
+bash scripts/run_planb_final_test.sh
+
+# contact diagnostics and the scripted expert baseline
+cd scripts && DIAG=1 ../.venv_lerobot/Scripts/python eval_policy.py <ckpt> wg2tcp 100 2026 out.json
+../.venv_lerobot/Scripts/python expert_diag.py wg2tcp 100 2026 expert_wg2.json
 
 # side-by-side video
 cd scripts && ../.venv_lerobot/Scripts/python policy_side_by_side.py <stock_ckpt> <wg2_ckpt> 2026 ../media/video/act_stock_vs_wg2_policy.mp4 3 7 13
