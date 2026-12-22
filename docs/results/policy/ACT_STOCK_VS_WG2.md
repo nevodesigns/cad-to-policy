@@ -90,13 +90,36 @@ Both policies aim equally well; the WG2 shoes turn far more of the same near mis
 
 Video, study B seed 4, four test placements (three where stock misses and WG2 lifts, one where both lift): [media/video/act_1000demos_seed4_stock_vs_wg2.mp4](../../../media/video/act_1000demos_seed4_stock_vs_wg2.mp4)
 
+### Box (300 demos, 20k steps, 5 seeds)
+
+The same study A setup with a box instead of a cylinder. Test success (%), 100 unseen placements:
+
+| Seed | Stock, best | WG2, best | Difference | Stock, last (20k) | WG2, last (20k) |
+|---|---|---|---|---|---|
+| 1 | 47 | 84 | +37 | 56 | 85 |
+| 2 | 65 | 91 | +26 | 56 | 60 |
+| 3 | 46 | 44 | -2 | 54 | 54 |
+| 4 | 71 | 79 | +8 | 54 | 60 |
+| 5 | 75 | 88 | +13 | 74 | 69 |
+| **Mean** | **60.8** | **77.2** | **+16.4** | 58.8 | 65.6 |
+
+WG2 higher in 4 of 5 seeds; hierarchical bootstrap 95% CI of the difference [+2.4, +30.2] points; seed-level paired t = 2.40 (df 4, p = 0.075). The gain is smaller and less certain than on the cylinder: the stock fingers already grip the flat box faces better (60.8% vs 44.8% on the cylinder), so there is less to fix. The failure pattern is the same: one-finger knocks in 25.8% of stock episodes vs 14.0% for WG2. A 1,000-demo box study is running.
+
+Video, box seed 2, five test placements (three where only WG2 lifts, one where both lift, one where only stock lifts): [media/video/act_box_seed2_stock_vs_wg2.mp4](../../../media/video/act_box_seed2_stock_vs_wg2.mp4). Replays can differ from the scored test run on borderline placements (small numerical differences); each clip is labelled with what happened in the replay.
+
+![Mean test success in every study](../../../media/charts/act_summary_all_studies.png)
+
+![How each test episode ended](../../../media/charts/act_failure_classes_all_studies.png)
+
+![Validation success at every checkpoint](../../../media/charts/act_validation_curves_all_studies.png)
+
 ### First result (study A, seed 1)
 
 The first run (seed 1, 300 demos, last checkpoint): stock 26% vs WG2 63%; exact McNemar test on the 45 discordant pairs (41 vs 4): p = 9.3e-9. Chart: [media/charts/act_policy_stock_vs_wg2.png](../../../media/charts/act_policy_stock_vs_wg2.png), video: [media/video/act_stock_vs_wg2_policy.mp4](../../../media/video/act_stock_vs_wg2_policy.mp4).
 
 ## Limits
 
-- 5 training seeds per study; one object type (cylinder) for the multi-seed results (a box run exists for seed 1 only).
+- 5 training seeds per study; two object shapes (cylinder, box). The box gain is smaller and not significant at the 5% level.
 - Simulation only, scripted expert demonstrations with no recovery behaviour.
 - ACT is a small policy trained from scratch, not the pi0.5 fine-tune planned on Cyberwave (see below). The comparison is between grippers, not between policy types.
 - The WG2 run was interrupted once at step 16,049 and resumed from its 15,000 step checkpoint; the stock run was not interrupted. Study B runs that were paused resumed from their last checkpoint; runs stopped before their first checkpoint were restarted from scratch with the same seed.

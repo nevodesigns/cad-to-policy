@@ -16,7 +16,8 @@ import imageio.v2 as imageio
 from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from eval_policy import load_policy, ROOT, FPS, IMG, TASK, STEPS  # noqa: E402
+from eval_policy import load_policy, ROOT, FPS, IMG, TASK, STEPS, SHAPE  # noqa: E402
+from gen_demos import set_object_size  # noqa: E402
 
 W = 540  # video render size per side
 
@@ -33,7 +34,7 @@ def placements(seed, n):
 
 def rollout(ckpt, variant, place, device):
     policy, pre, post = load_policy(ckpt, device)
-    m = mujoco.MjModel.from_xml_path(str(ROOT / "sim_exports" / "lab_v1" / f"demo_{variant}_cyl.xml"))
+    m = mujoco.MjModel.from_xml_path(str(ROOT / "sim_exports" / "lab_v1" / f"demo_{variant}_{SHAPE}.xml"))
     m.vis.global_.offwidth = max(W, 640); m.vis.global_.offheight = max(W, 640)
     d = mujoco.MjData(m)
     acts = [next(i for i in range(m.nu) if m.actuator(i).name.endswith(f"___{k}")) for k in range(1, 7)]
@@ -41,12 +42,9 @@ def rollout(ckpt, variant, place, device):
     obj = m.body("obj").id; oq = m.jnt_qposadr[m.body_jntadr[obj]]; og = m.geom("obj_geom").id
     size0, mass0, in0 = m.geom_size[og].copy(), float(m.body_mass[obj]), m.body_inertia[obj].copy()
     s, mass, ox, oy = place
-    m.geom_size[og] = size0 * s
-    m.geom_rbound[og] = math.hypot(m.geom_size[og][0], m.geom_size[og][1])
-    m.geom_aabb[og][3:] = [m.geom_size[og][0], m.geom_size[og][0], m.geom_size[og][1]]
+    hh = set_object_size(m, og, size0, s)   # cylinder or box (OBJ_SHAPE)
     m.body_mass[obj] = mass; m.body_inertia[obj] = in0 * (mass / mass0) * s * s
     mujoco.mj_setConst(m, d)
-    hh = m.geom_size[og][1]
     d.qpos[oq:oq + 7] = [ox, oy, hh + 0.0005, 1, 0, 0, 0]
     q0 = [0.0] * 5 + [math.radians(68.7553)]
     for i, a in enumerate(acts):
