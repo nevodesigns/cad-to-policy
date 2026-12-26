@@ -103,8 +103,7 @@ The same study A setup with a box instead of a cylinder. Test success (%), 100 u
 | 5 | 75 | 88 | +13 | 74 | 69 |
 | **Mean** | **60.8** | **77.2** | **+16.4** | 58.8 | 65.6 |
 
-WG2 higher in 4 of 5 seeds; hierarchical bootstrap 95% CI of the difference [+2.4, +30.2] points; seed-level paired t = 2.40 (df 4, p = 0.075). The gain is smaller and less certain than on the cylinder: the stock fingers already grip the flat box faces better (60.8% vs 44.8% on the cylinder), so there is less to fix. The failure pattern is the same: one-finger knocks in 25.8% of stock episodes vs 14.0% for WG2. A 1,000-demo box study is running.
-
+WG2 higher in 4 of 5 seeds; hierarchical bootstrap 95% CI of the difference [+2.4, +30.2] points; seed-level paired t = 2.40 (df 4, p = 0.075). The gain is smaller and less certain than on the cylinder: the stock fingers already grip the flat box faces better (60.8% vs 44.8% on the cylinder), so there is less to fix. The failure pattern is the same: one-finger knocks in 25.8% of stock episodes vs 14.0% for WG2. 
 Video, box seed 2, five test placements (three where only WG2 lifts, one where both lift, one where only stock lifts): [media/video/act_box_seed2_stock_vs_wg2.mp4](../../../media/video/act_box_seed2_stock_vs_wg2.mp4). Replays can differ from the scored test run on borderline placements (small numerical differences); each clip is labelled with what happened in the replay.
 
 ![Mean test success in every study](../../../media/charts/act_summary_all_studies.png)
@@ -113,13 +112,50 @@ Video, box seed 2, five test placements (three where only WG2 lifts, one where b
 
 ![Validation success at every checkpoint](../../../media/charts/act_validation_curves_all_studies.png)
 
+### Box (1,000 demos, 40k steps, 5 seeds)
+
+The study B setup with the box. Test success (%), 100 unseen placements:
+
+| Seed | Stock, best (step) | WG2, best (step) | Difference | Stock, last (40k) | WG2, last (40k) |
+|---|---|---|---|---|---|
+| 1 | 54 (25k) | 84 (30k) | +30 | 33 | 72 |
+| 2 | 81 (25k) | 85 (35k) | +4 | 80 | 5 |
+| 3 | 60 (25k) | 81 (35k) | +21 | 62 | 71 |
+| 4 | 66 (25k) | 83 (35k) | +17 | 57 | 55 |
+| 5 | 83 (40k) | 86 (10k) | +3 | 83 | 29 |
+| **Mean** | **68.8** | **83.8** | **+15.0** | 63.0 | 46.4 |
+
+Best checkpoints: WG2 higher in 5 of 5 seeds; t = 2.91 (df 4, p = 0.044); hierarchical bootstrap 95% CI [+3.6, +26.2] points.
+Last checkpoints: WG2 is lower (46.4 vs 63.0). Several WG2 box runs collapse late in training (seed 2 falls to 5% at 40k); their validation success had already dropped after 30k to 35k, which is why the selection protocol picks an earlier checkpoint. We report both columns: with validation-based selection, which is part of the method and never looks at the test set, WG2 wins every seed; trained blindly to a fixed step count, the box result would not hold. Across the four studies WG2 is higher in 19 of 20 best-checkpoint seed pairs.
+
+### Contact-model check: exact SolidWorks geometry
+
+All 20 validation-selected cylinder policies were re-tested on the same 100 test placements in scenes that look identical to the training scenes (first frames match to within 1 of 255 per pixel) but collide through MuJoCo's mesh routine: stock pads as box-shaped meshes and WG2 as the exact SolidWorks shoes split into plate and sleeve (`scripts/make_mesh_eval_scenes.py`, `eval_policy.py` with `EVAL_SCENE`). The scripted expert lifts the cylinder in 100 of 100 placements in both mesh scenes.
+
+| Study | Contacts | WG2 | Stock | Gain | Seeds WG2 higher |
+|---|---|---|---|---|---|
+| Cylinder, 300 demos | box primitives (training) | 70.8 | 44.8 | +26.0 | 5/5 |
+| Cylinder, 300 demos | meshes, exact SolidWorks WG2 | 64.2 | 39.4 | +24.8 | 5/5 |
+| Cylinder, 1,000 demos | box primitives (training) | 82.8 | 48.0 | +34.8 | 5/5 |
+| Cylinder, 1,000 demos | meshes, exact SolidWorks WG2 | 76.8 | 40.6 | +36.2 | 5/5 |
+
+Both grippers lose a few points under mesh contacts, but the gain is unchanged: the policy result does not depend on the simplified contact model.
+
+![Contact-model check](../../../media/charts/act_a2_contact_model_check.png)
+
+### Scripted benchmark: success vs aiming error
+
+![Grasp success vs aiming error, both contact models, both shapes](../../../media/charts/act_dose_response_aim_error.png)
+
+Data: docs/BENCHMARK.md and the README table, 300 trials per point, shaded bands are Wilson 95% intervals.
+
 ### First result (study A, seed 1)
 
 The first run (seed 1, 300 demos, last checkpoint): stock 26% vs WG2 63%; exact McNemar test on the 45 discordant pairs (41 vs 4): p = 9.3e-9. Chart: [media/charts/act_policy_stock_vs_wg2.png](../../../media/charts/act_policy_stock_vs_wg2.png), video: [media/video/act_stock_vs_wg2_policy.mp4](../../../media/video/act_stock_vs_wg2_policy.mp4).
 
 ## Limits
 
-- 5 training seeds per study; two object shapes (cylinder, box). The box gain is smaller and not significant at the 5% level.
+- 5 training seeds per study; two object shapes. The box gain is smaller (+16.4 with 300 demos, p = 0.075; +15.0 with 1,000 demos, p = 0.044) and depends on validation-based checkpoint selection.
 - Simulation only, scripted expert demonstrations with no recovery behaviour.
 - ACT is a small policy trained from scratch, not the pi0.5 fine-tune planned on Cyberwave (see below). The comparison is between grippers, not between policy types.
 - The WG2 run was interrupted once at step 16,049 and resumed from its 15,000 step checkpoint; the stock run was not interrupted. Study B runs that were paused resumed from their last checkpoint; runs stopped before their first checkpoint were restarted from scratch with the same seed.
@@ -149,6 +185,8 @@ bash scripts/ckpt_select_runs.sh cyl 31 40000 1 2 3 4 5
 bash scripts/run_planb_final_test.sh
 
 # contact diagnostics and the scripted expert baseline
+bash scripts/run_box_1000.sh   # box, 1,000 demos
+python scripts/make_mesh_eval_scenes.py && bash scripts/run_mesh_eval.sh   # contact-model check
 cd scripts && DIAG=1 ../.venv_lerobot/Scripts/python eval_policy.py <ckpt> wg2tcp 100 2026 out.json
 ../.venv_lerobot/Scripts/python expert_diag.py wg2tcp 100 2026 expert_wg2.json
 

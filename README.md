@@ -10,7 +10,9 @@ Learned robot policies, such as vision-language-action (VLA) models, place a gri
 
 ## Demo video
 
-[![Watch the CAD to Policy demo (77 s)](media/video/demo_thumbnail.jpg)](media/video/cad_to_policy_demo.mp4)
+[![Watch the CAD to Policy demo (2 min 20 s)](media/video/demo_final_thumbnail.jpg)](media/video/cad_to_policy_demo_final.mp4)
+
+Evidence poster (design, benchmark, policy results, failure analysis, robustness checks): [media/charts/evidence_poster.png](media/charts/evidence_poster.png)
 
 77 seconds: the problem, the WG2 shoes in CAD, side-by-side cylinder and box picks in simulation, and the results. Click the image to play.
 
@@ -30,11 +32,11 @@ In this table both grippers use box-shaped contact geometry: the stock pads as d
 
 **Cross-check with the exact SolidWorks geometry.** Rerun with the WG2 shoes exported from SolidWorks and used directly for collision, WG2 still beats stock at every aiming error (cylinders at 15 mm: 27.8% stock vs 87.1% WG2, with both grippers on MuJoCo's mesh contact routine). Absolute numbers shift with the contact routine; the comparison holds. Details: [docs/BENCHMARK.md](docs/BENCHMARK.md#geometry-cross-check-solidworks-shoe-geometry-vs-box-approximation-9-dec-2026).
 
-**Learned policy.** Policies trained from camera images on 1,000 WG2 demonstrations pick the cylinder in **82.8%** of 100 unseen placements, against **48.0%** for the same setup trained on stock-finger demonstrations (mean of 5 training seeds; WG2 higher in every seed; 95% CI of the gain +24 to +45 points). Both policies aim about equally well, about 13 mm off; with the same aiming error, the WG2 shoes still hold the object. On a box the gain is smaller: 77.2% vs 60.8% (4 of 5 seeds). Details: [docs/results/policy/ACT_STOCK_VS_WG2.md](docs/results/policy/ACT_STOCK_VS_WG2.md).
+**Learned policy.** Policies trained from camera images on 1,000 WG2 demonstrations pick the cylinder in **82.8%** of 100 unseen placements, against **48.0%** for the same setup trained on stock-finger demonstrations (mean of 5 training seeds; WG2 higher in every seed; 95% CI of the gain +24 to +45 points). Both policies aim about equally well, about 13 mm beyond a perfect grasp; with the same aiming error, the WG2 shoes still hold the object. The gain holds when the same policies are re-tested with the exact SolidWorks shoe geometry (76.8% vs 40.6%, 5 of 5 seeds). On a box the gain is smaller: 83.8% vs 68.8% with 1,000 demos (5 of 5 seeds, validation-selected checkpoints; see the results file for last-checkpoint numbers). Across four studies WG2 is higher in 19 of 20 seed pairs. Details: [docs/results/policy/ACT_STOCK_VS_WG2.md](docs/results/policy/ACT_STOCK_VS_WG2.md).
 
 [![Trained policies on the same placement: stock fingers miss, WG2 shoes lift](media/video/act_1000demos_seed4_stock_vs_wg2_still.png)](media/video/act_1000demos_seed4_stock_vs_wg2.mp4)
 
-Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy gain **measured in simulation** over 5 training seeds and two data sizes.
+Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy gain **measured in simulation** over 5 training seeds, two data sizes, two object shapes and two contact models.
 
 ## How it works
 
@@ -116,13 +118,13 @@ While building, I documented reproducible issues in the Cyberwave platform and s
 - [x] Failure diagnosis and width / V-groove studies
 - [x] WG2 shoes in SolidWorks, verified in simulation
 - [x] Paper cup study: SolidWorks pivot pads and slip-adaptive grip control (simulation)
-- [ ] Real SO-101 test (remote lab session requested)
+- [ ] Real SO-101 validation: print the shoes, 20 + 20 paired grasps against the simulation prediction
 - [x] Demonstration generator and dataset upload to Cyberwave
 - [x] Learned policy (ACT) trained on stock vs WG2 demonstrations: 48.0% vs 82.8% on unseen placements (5 seeds, 1,000 demos)
-- [x] Five training seeds and two data sizes, with contact-level failure analysis
+- [x] Five training seeds, two data sizes and two shapes, with contact-level failure analysis, a scripted-expert baseline and an exact-geometry contact check
 - [ ] pi0.5 fine-tune on Cyberwave (three jobs ended without a GPU assignment; followed up with the team)
 - [ ] SO-101 + WG2 as a custom Cyberwave asset
-- [x] Demo video, first cut ([media/video/cad_to_policy_demo.mp4](media/video/cad_to_policy_demo.mp4))
+- [x] Demo video, final cut ([media/video/cad_to_policy_demo_final.mp4](media/video/cad_to_policy_demo_final.mp4)); first cut kept at media/video/cad_to_policy_demo.mp4
 
 ## Acknowledgements
 

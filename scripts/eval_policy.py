@@ -41,7 +41,9 @@ def main():
     device = "cuda" if torch.cuda.is_available() else "cpu"
     policy, pre, post = load_policy(ckpt, device)
 
-    scene = ROOT / "sim_exports" / "lab_v1" / f"demo_{variant}_{SHAPE}.xml"
+    # EVAL_SCENE=<name> evaluates in demo_<name>_<shape>.xml instead (same cameras, different collision geometry,
+    # see make_mesh_eval_scenes.py); the variant still selects the policy's training data stats
+    scene = ROOT / "sim_exports" / "lab_v1" / f"demo_{os.environ.get('EVAL_SCENE', variant)}_{SHAPE}.xml"
     m = mujoco.MjModel.from_xml_path(str(scene)); d = mujoco.MjData(m)
     acts = [next(i for i in range(m.nu) if m.actuator(i).name.endswith(f"___{k}")) for k in range(1, 7)]
     qadr = [m.jnt_qposadr[m.actuator_trnid[a][0]] for a in acts]
@@ -60,7 +62,8 @@ def main():
         elif "__" in n_:
             side[b] = "robot"
     pads = [i for i in range(m.ngeom) if m.geom(i).name.endswith(("__fixed_finger_pad", "__moving_finger_pad"))
-            or m.geom(i).name in ("wg1_fixed_plate", "wg1_jaw_plate")]
+            or m.geom(i).name in ("wg1_fixed_plate", "wg1_jaw_plate", "wg2_fixed_plate", "wg2_jaw_plate",
+                                  "fixed_finger_pad_asmesh", "moving_finger_pad_asmesh")]
     pads = [i for i in pads if m.geom_contype[i] or m.geom_conaffinity[i]]   # collision pads only (WG2 scene keeps the stock pads as visuals)
 
     spf = int(round(1.0 / FPS / m.opt.timestep))
@@ -137,7 +140,7 @@ def main():
             frames_out.append((ep, ok, vid))
         print(f"ep {ep:3d} {'OK  ' if ok else 'FAIL'} lift {lift*1000:6.1f} mm  ({time.time()-t0:.0f} s)", flush=True)
     rate = sum(r["success"] for r in results) / max(1, n)
-    summary = {"checkpoint": str(ckpt), "variant": variant, "shape": SHAPE, "episodes": n, "seed": seed, "success_rate": rate,
+    summary = {"checkpoint": str(ckpt), "variant": variant, "scene": scene.name, "shape": SHAPE, "episodes": n, "seed": seed, "success_rate": rate,
                "steps": STEPS, "fps": FPS, "results": results}
     print(json.dumps({k: v for k, v in summary.items() if k != "results"}))
     if out_json:
