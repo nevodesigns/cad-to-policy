@@ -1,5 +1,7 @@
 # CAD to Policy
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25719036.svg)](https://doi.org/10.5281/zenodo.25719036)
+
 **Designing robot fingers that forgive imprecise AI.** A Cyberwave Builders Program (Cohort 3, Simulation Track) project by Nwokolo Victor Oluebubechukwu (NEVO DESIGNS).
 
 Learned robot policies, such as vision-language-action (VLA) models, place a gripper with centimetre-level error. This project asks a mechanical engineering question about that: instead of only training a better policy, can we design hardware that tolerates the error, and measure how much it helps?
