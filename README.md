@@ -6,6 +6,8 @@
 
 Learned robot policies, such as vision-language-action (VLA) models, place a gripper with centimetre-level error. This project asks a mechanical engineering question about that: instead of only training a better policy, can we design hardware that tolerates the error, and measure how much it helps?
 
+**Get the files.** Print the shoes: [Printables](https://www.printables.com/model/1984353-wg2-bolt-on-finger-shoes-for-the-so-101-robot-arm). Datasets (1,000 demos each, LeRobot format): [WG2 cylinder](https://huggingface.co/datasets/NEVODESIGN/so101-wg2-cylinder-pick-1000), [stock cylinder](https://huggingface.co/datasets/NEVODESIGN/so101-stock-cylinder-pick-1000), [WG2 box](https://huggingface.co/datasets/NEVODESIGN/so101-wg2-box-pick-1000), [stock box](https://huggingface.co/datasets/NEVODESIGN/so101-stock-box-pick-1000). Trained policies: [ACT](https://huggingface.co/NEVODESIGN/act-so101-cylinder-stock-vs-wg2), [Diffusion Policy](https://huggingface.co/NEVODESIGN/diffusion-so101-cylinder-stock-vs-wg2). Cite: [doi.org/10.5281/zenodo.25719036](https://doi.org/10.5281/zenodo.25719036).
+
 ![Same pick, same aiming error: stock fingers miss, WG2 shoes hold](media/sim/trial9/side_by_side_3_lift.png)
 
 ![Pick success vs aiming error](media/charts/success_vs_aim_error.png)
