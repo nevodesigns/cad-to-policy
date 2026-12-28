@@ -40,7 +40,7 @@ Status: gripper design **verified in simulation**, including with the exact Soli
 
 ## How it works
 
-1. **Diagnose.** A C++ benchmark on the MuJoCo C API runs hundreds of randomized pick trials with a damped least squares IK planner. It showed the stock SO-101 fails mostly on aiming error toward or away from the robot: the finger pads are only 15 to 16 mm wide in that direction and the jaw closes like a pincer, so an off-centre object is squeezed out. Raising friction gained only 2 to 4 points.
+1. **Diagnose.** A C++ benchmark on the MuJoCo C API runs hundreds of randomized pick trials with a damped least squares IK planner. It showed the stock SO-101 fails mostly on aiming error toward or away from the robot: the finger pads are only 15 to 16 mm wide in that direction and the jaw closes like a pincer, so an off-centre object is squeezed out. Raising pad friction, even from 0.6 to 2.0 with torsional and rolling friction, changed success at 15 mm by at most about 4 points ([friction baseline](docs/BENCHMARK.md#friction-and-soft-pad-baseline-can-grippier-stock-pads-close-the-gap-28-dec-2026)).
 2. **Design.** Bolt-on shoes for both fingers, modelled in SolidWorks 2025 with a native feature tree:
    - internal pocket as a lofted cut through measured cross-sections of the real finger (0.3 mm clearance, lead-in at the mouth), so the shoe slides on and wedges in place
    - flat 38 mm contact face (the width study showed gains level off past 32 to 40 mm)

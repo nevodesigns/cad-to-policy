@@ -80,3 +80,25 @@ cd engine
 ./grasp_bench_v2.exe ../sim_exports/lab_v1/variant_wg2parts_cyl.xml 300 13 - 15 10
 ./grasp_bench_v2.exe ../sim_exports/lab_v1/variant_stockmesh_cyl.xml 300 13 - 15 10
 ```
+
+## Friction and soft-pad baseline: can grippier stock pads close the gap? (28 Dec 2026)
+
+Pad friction only is changed on the stock fingers (object friction 0.8 unchanged): sliding friction 1.0; 1.5 with torsional friction (condim 4, rubber-like); 2.0 with torsional and rolling friction (condim 6); and 1.5 with a soft, compliant contact (solref 0.02 s, solimp 0.7/0.9/3 mm). WG2 is also run with the rubber-like setting. 300 trials per point, seed 13, yaw noise 10 deg, same settings as the headline table; the original stock 15 mm cylinder result reproduced exactly (50.5%) before the sweep.
+
+| 15 mm aiming error | Cylinder | Box |
+|---|---|---|
+| Stock, friction 0.6 (original) | 50.5% | 89.5% |
+| Stock, friction 1.0 | 50.5% | 91.9% |
+| Stock, friction 1.5 + torsional | 51.5% | 89.2% |
+| Stock, friction 2.0 + torsional + rolling | 47.8% | 87.5% |
+| Stock, soft pad, friction 1.5 | 17.4% | 48.0% |
+| WG2, friction 0.6 (original) | 97.6% | 99.7% |
+| WG2, friction 1.5 + torsional | 100% | 100% |
+
+- More friction does not rescue the stock fingers: from 0.6 to 2.0, stock success at 15 mm moves by at most about 4 points. With a large aiming error the stock pads do not get around the object (only 55 to 63% of cylinder trials are captured at 15 mm, whatever the friction), so grip cannot compensate.
+- Friction and geometry are complementary: WG2 with rubber-like friction improves further at large errors (cylinder at 20 mm: 84.3% to 95.3%; at 25 mm: 71.5% to 80.6%), which supports fitting the TPU pad.
+- The simple soft-contact setting scored lowest, failing mostly on slip in the gripper frame. It is a crude model of a compliant pad, so we only conclude that it did not help.
+
+![Friction and soft-pad baseline vs WG2](../media/charts/friction_baseline.png)
+
+All points 0 to 25 mm: [docs/results/benchmark/friction_baseline_results.txt](results/benchmark/friction_baseline_results.txt). Reproduce: `python scripts/make_friction_variants.py && bash scripts/run_friction_baseline.sh`, then copy `runs_local/friction_baseline/results.txt` to `docs/results/benchmark/` and run `python scripts/paper_friction_summary.py`.
