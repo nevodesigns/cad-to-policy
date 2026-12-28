@@ -143,6 +143,19 @@ Both grippers lose a few points under mesh contacts, but the gain is unchanged: 
 
 ![Contact-model check](../../../media/charts/act_a2_contact_model_check.png)
 
+### Second policy family: Diffusion Policy (1,000 cylinder demos, 3 seeds)
+
+To check that the result is not specific to ACT, a Diffusion Policy (LeRobot 0.7.1: horizon 16, 8 action steps, 208 px crop, U-Net 256/512/1024, DDIM with 10 inference steps) was trained on the same 1,000-demo cylinder sets, 3 training seeds per gripper, 40k steps, with the same selection protocol (every 5k checkpoint on the 50 validation placements, the best on the 100 test placements, plus the final checkpoint).
+
+| Gripper | Test success, selected = final 40k (%) | Mean validation success over training (%) | Steps to first validation >= 95% |
+|---|---|---|---|
+| WG2, seeds 1/2/3 | 100 / 100 / 100 (mean 100.0) | 85.5 / 83.8 / 85.8 (mean 85.0) | 25k / 20k / 25k |
+| Stock, seeds 1/2/3 | 100 / 100 / 99 (mean 99.7) | 64.5 / 61.5 / 71.5 (mean 65.8) | 30k / 35k / 30k |
+
+Fully trained, Diffusion Policy aims precisely enough that both grippers succeed on almost every unseen placement: **no final-performance gain for WG2 with this policy**. The gripper effect shows in learning speed instead: WG2 is ahead over training in 3 of 3 seed pairs (+19.2 points mean validation success, paired t = 7.7, df 2, p about 0.016) and reaches 95% validation success about a quarter sooner. Together with the ACT results and the aiming-error curve below, this supports one reading: forgiving fingertips help in proportion to the policy's aiming error. They matter most for an imprecise or partly trained policy and least for a converged precise one. Only 3 seeds per gripper and one object, so treat the p value as indicative.
+
+![Diffusion Policy validation curves](../../../media/charts/dp_validation_curves.png)
+
 ### Scripted benchmark: success vs aiming error
 
 ![Grasp success vs aiming error, both contact models, both shapes](../../../media/charts/act_dose_response_aim_error.png)
@@ -157,7 +170,7 @@ The first run (seed 1, 300 demos, last checkpoint): stock 26% vs WG2 63%; exact 
 
 - 5 training seeds per study; two object shapes. The box gain is smaller (+16.4 with 300 demos, p = 0.075; +15.0 with 1,000 demos, p = 0.044) and depends on validation-based checkpoint selection.
 - Simulation only, scripted expert demonstrations with no recovery behaviour.
-- ACT is a small policy trained from scratch, not the pi0.5 fine-tune planned on Cyberwave (see below). The comparison is between grippers, not between policy types.
+- ACT is a small policy trained from scratch, not the pi0.5 fine-tune planned on Cyberwave (see below). The comparison is between grippers, not between policy types. A Diffusion Policy check (3 seeds, cylinder only) reaches a ceiling with both grippers; there WG2 only speeds up learning.
 - The WG2 run was interrupted once at step 16,049 and resumed from its 15,000 step checkpoint; the stock run was not interrupted. Study B runs that were paused resumed from their last checkpoint; runs stopped before their first checkpoint were restarted from scratch with the same seed.
 
 ## Cloud pi0.5 fine-tune status
@@ -187,6 +200,8 @@ bash scripts/run_planb_final_test.sh
 # contact diagnostics and the scripted expert baseline
 bash scripts/run_box_1000.sh   # box, 1,000 demos
 python scripts/make_mesh_eval_scenes.py && bash scripts/run_mesh_eval.sh   # contact-model check
+bash scripts/run_dp_study.sh   # Diffusion Policy, seeds 1 to 3, with checkpoint selection
+# (needs: .venv_lerobot/Scripts/python -m pip install "lerobot[diffusion]==0.7.1")
 cd scripts && DIAG=1 ../.venv_lerobot/Scripts/python eval_policy.py <ckpt> wg2tcp 100 2026 out.json
 ../.venv_lerobot/Scripts/python expert_diag.py wg2tcp 100 2026 expert_wg2.json
 

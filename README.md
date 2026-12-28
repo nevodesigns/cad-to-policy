@@ -32,11 +32,11 @@ In this table both grippers use box-shaped contact geometry: the stock pads as d
 
 **Cross-check with the exact SolidWorks geometry.** Rerun with the WG2 shoes exported from SolidWorks and used directly for collision, WG2 still beats stock at every aiming error (cylinders at 15 mm: 27.8% stock vs 87.1% WG2, with both grippers on MuJoCo's mesh contact routine). Absolute numbers shift with the contact routine; the comparison holds. Details: [docs/BENCHMARK.md](docs/BENCHMARK.md#geometry-cross-check-solidworks-shoe-geometry-vs-box-approximation-9-dec-2026).
 
-**Learned policy.** Policies trained from camera images on 1,000 WG2 demonstrations pick the cylinder in **82.8%** of 100 unseen placements, against **48.0%** for the same setup trained on stock-finger demonstrations (mean of 5 training seeds; WG2 higher in every seed; 95% CI of the gain +24 to +45 points). Both policies aim about equally well, about 13 mm beyond a perfect grasp; with the same aiming error, the WG2 shoes still hold the object. The gain holds when the same policies are re-tested with the exact SolidWorks shoe geometry (76.8% vs 40.6%, 5 of 5 seeds). On a box the gain is smaller: 83.8% vs 68.8% with 1,000 demos (5 of 5 seeds, validation-selected checkpoints; see the results file for last-checkpoint numbers). Across four studies WG2 is higher in 19 of 20 seed pairs. Details: [docs/results/policy/ACT_STOCK_VS_WG2.md](docs/results/policy/ACT_STOCK_VS_WG2.md).
+**Learned policy.** Policies trained from camera images on 1,000 WG2 demonstrations pick the cylinder in **82.8%** of 100 unseen placements, against **48.0%** for the same setup trained on stock-finger demonstrations (mean of 5 training seeds; WG2 higher in every seed; 95% CI of the gain +24 to +45 points). Both policies aim about equally well, about 13 mm beyond a perfect grasp; with the same aiming error, the WG2 shoes still hold the object. The gain holds when the same policies are re-tested with the exact SolidWorks shoe geometry (76.8% vs 40.6%, 5 of 5 seeds). On a box the gain is smaller: 83.8% vs 68.8% with 1,000 demos (5 of 5 seeds, validation-selected checkpoints; see the results file for last-checkpoint numbers). Across four studies WG2 is higher in 19 of 20 seed pairs. A second policy family, Diffusion Policy (3 seeds), learns to aim precisely enough that both grippers reach 99 to 100% once fully trained; there WG2's benefit shows as faster learning (85.0% vs 65.8% mean validation success over training, 3 of 3 seeds). The fingertips help most when the policy's aim is imperfect. Details: [docs/results/policy/ACT_STOCK_VS_WG2.md](docs/results/policy/ACT_STOCK_VS_WG2.md).
 
 [![Trained policies on the same placement: stock fingers miss, WG2 shoes lift](media/video/act_1000demos_seed4_stock_vs_wg2_still.png)](media/video/act_1000demos_seed4_stock_vs_wg2.mp4)
 
-Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy gain **measured in simulation** over 5 training seeds, two data sizes, two object shapes and two contact models.
+Status: gripper design **verified in simulation**, including with the exact SolidWorks geometry; learned-policy gain **measured in simulation** over 5 training seeds, two data sizes, two object shapes and two contact models, and checked with a second policy family.
 
 ## How it works
 
@@ -122,6 +122,7 @@ While building, I documented reproducible issues in the Cyberwave platform and s
 - [x] Demonstration generator and dataset upload to Cyberwave
 - [x] Learned policy (ACT) trained on stock vs WG2 demonstrations: 48.0% vs 82.8% on unseen placements (5 seeds, 1,000 demos)
 - [x] Five training seeds, two data sizes and two shapes, with contact-level failure analysis, a scripted-expert baseline and an exact-geometry contact check
+- [x] Second policy family (Diffusion Policy, 3 seeds): both grippers reach a ceiling when fully trained; WG2 learns faster
 - [ ] pi0.5 fine-tune on Cyberwave (three jobs ended without a GPU assignment; followed up with the team)
 - [ ] SO-101 + WG2 as a custom Cyberwave asset
 - [x] Demo video, final cut ([media/video/cad_to_policy_demo_final.mp4](media/video/cad_to_policy_demo_final.mp4)); first cut kept at media/video/cad_to_policy_demo.mp4
