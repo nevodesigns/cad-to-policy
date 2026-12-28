@@ -1,0 +1,13 @@
+{
+  "title": "CAD to Policy: bolt-on SO-101 finger shoes designed in SolidWorks and tested with learned policies in MuJoCo",
+  "upload_type": "software",
+  "description": "Code, CAD (SolidWorks parts and STL), benchmark and policy results for the CAD to Policy project. Bolt-on WG2 finger shoes for the SO-101 arm are designed in SolidWorks and tested in MuJoCo simulation with a scripted C++ grasp benchmark, ACT policies (4 studies, 5 training seeds each, WG2 higher in 19 of 20 seed pairs) and Diffusion Policy (both grippers reach a ceiling when fully trained; WG2 learns faster). Simulation only; real-robot validation is future work.",
+  "creators": [
+    {"name": "Nwokolo, Victor Oluebubechukwu", "affiliation": "NEVO DESIGNS", "orcid": "0009-0009-6333-9419"}
+  ],
+  "license": "MIT",
+  "keywords": ["robotics", "gripper design", "SO-101", "MuJoCo", "imitation learning", "ACT", "Diffusion Policy", "SolidWorks"],
+  "related_identifiers": [
+    {"identifier": "https://github.com/nevodesigns/cad-to-policy", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}
