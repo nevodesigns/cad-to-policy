@@ -80,7 +80,7 @@ def main():
     add_clip("08_bench", MEDIA / "sim" / "trial9" / "side_by_side.mp4", "Scripted benchmark: same cylinder, same 11.6 mm aiming error",
              "Simulation, half speed")
     add_still("09_dose", CH / "act_dose_response_aim_error.png", "Grasp success vs aiming error", 7,
-              "WG2 ahead at every error, with both contact models and both shapes (300 trials per point)")
+              "WG2 ahead from 5 mm error up, with both contact models and both shapes (300 trials per point)")
     add_card("10_policy_method", [("Does it hold with a learned policy?", 62, True, ACCENT, 45),
                                   ("Same scripted expert, same training, same test: only the fingertips differ.", 42, False, FG, 22),
                                   ("ACT policy on cameras + joint angles, 1,000 demos per gripper, 5 training seeds.", 42, False, FG, 22),

@@ -27,7 +27,7 @@ rows = [  # (heading, [(image, caption)], row height)
      [(M / "cad/gripper_wg2_trimetric_hd.png", "Fitted on the SO-101 gripper"), (M / "cad/gripper_wg2_top_hd.png", "38 mm flat face, TPU recess"),
       (M / "cad/gripper_wg2_side_hd.png", "Pocket lofted from the finger's measured sections")], 820),
     ("2  Scripted C++ / MuJoCo benchmark: success vs aiming error, 300 trials per point",
-     [(M / "charts/act_dose_response_aim_error.png", "WG2 ahead at every aiming error, both contact models, both shapes")], 1500),
+     [(M / "charts/act_dose_response_aim_error.png", "WG2 ahead from 5 mm aiming error up, both contact models, both shapes")], 1500),
     ("3  Learned policy (ACT), 1,000 demos per gripper, 5 seeds, 100 unseen placements",
      [(M / "video/act_1000demos_seed4_stock_vs_wg2_still.png", "Same placement: stock misses, WG2 lifts"),
       (M / "charts/act_policy_5seeds_1000demos.png", "82.8% vs 48.0%, 5/5 seeds; same aim error, WG2 still holds")], 1000),

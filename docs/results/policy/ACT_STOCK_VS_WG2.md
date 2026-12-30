@@ -82,7 +82,7 @@ The scripted expert that generated the demonstrations was run on the same 100 te
 | Success, under 5 mm | 71% | 95% |
 | Success, 5 to 10 mm | 71% | 91% |
 | Success, 10 to 20 mm | 39% | 81% |
-| Success, over 20 mm | 26% | 72% |
+| Success, over 20 mm | 26% | 67% |
 
 Both policies aim equally well; the WG2 shoes turn far more of the same near misses into holds.
 

@@ -67,7 +67,7 @@ Both grippers through the mesh routine, WG2 as the split SolidWorks geometry, 30
 | WG2 (SolidWorks geometry), box | 100% | 100% | 100% | 99.0% | 91.2% | 78.8% |
 
 ### Reading the two result sets
-- WG2 beats stock at every aiming error with both contact routines.
+- With mesh contacts WG2 beats stock at every aiming error. With box primitives it is ahead from 5 mm up; with no aiming error both pass 99 to 100% (cylinder: stock 99.7%, WG2 99.3%).
 - The mesh routine is harsher on the stock pads: a centred cylinder passes only 47.3% of the time, against 99.7% with box primitives, which a real SO-101 is not expected to show. The headline table keeps the box primitives because the stock pads are boxes in the exported SO-101 model and that is MuJoCo's dedicated routine for them.
 - Absolute percentages depend on the contact routine, so numbers from the two sets should not be mixed.
 
